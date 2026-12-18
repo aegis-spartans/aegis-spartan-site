@@ -1,8 +1,237 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090a0b"><title>Operator 3D Demo — AEGIS SPARTAN</title><style>
-:root{color-scheme:dark;--gold:#e2c47d;--white:#f2f0eb}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#20211d,#090a0b 70%);color:var(--white);font:15px/1.5 Arial,sans-serif}main{width:min(100%,900px);padding:24px;text-align:center}h1{margin:0;color:var(--gold);font-size:clamp(26px,5vw,42px);letter-spacing:.08em}p{color:#b7b4aa}.stage{position:relative;width:min(100%,720px);height:min(65vh,560px);min-height:350px;margin:20px auto;overflow:hidden;border:1px solid rgba(226,196,125,.3);background:linear-gradient(#101312,#090a0b)}canvas{display:block;width:100%;height:100%}.ign{position:absolute;z-index:1;top:12%;left:50%;transform:translateX(-50%);padding:8px 14px;border:1px solid rgba(226,196,125,.7);background:rgba(9,10,11,.82);color:var(--gold);font-weight:700;letter-spacing:.12em;white-space:nowrap;text-shadow:0 0 10px rgba(226,196,125,.35)}.note{font-size:13px}a{color:var(--gold)}
-</style></head><body><main><h1>AEGIS OPERATOR / 01</h1><p>A small 3D concept demo. Drag to rotate the character.</p><div class="stage" id="stage" aria-label="Interactive rotating 3D operator character"><div class="ign">VANGUARD</div></div><p class="note">This demo uses simple 3D shapes as a placeholder. A custom character model can replace it later.</p><a href="./">Back to AEGIS SPARTAN</a></main><script type="module">
-import * as THREE from "https://esm.sh/three@0.170.0";
-const stage=document.querySelector("#stage"),scene=new THREE.Scene();scene.background=new THREE.Color("#101312");const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,1.6,6.5);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xd8d1bd,0x242522,2.2));const key=new THREE.DirectionalLight(0xffe2a0,3.2);key.position.set(-3,5,4);key.castShadow=true;scene.add(key);const rim=new THREE.PointLight(0xc9a45b,18,8);rim.position.set(3,2.5,-2);scene.add(rim);const operator=new THREE.Group();scene.add(operator);const armor=new THREE.MeshStandardMaterial({color:0x353a35,roughness:.75,metalness:.25}),dark=new THREE.MeshStandardMaterial({color:0x171b19,roughness:.82,metalness:.15}),gold=new THREE.MeshStandardMaterial({color:0xc9a45b,roughness:.48,metalness:.45}),skin=new THREE.MeshStandardMaterial({color:0x9b8064,roughness:.85});function part(g,m,p,s){const o=new THREE.Mesh(g,m);o.position.set(...p);if(s)o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;operator.add(o)}
-part(new THREE.CylinderGeometry(.25,.3,.72,8),armor,[0,1.42,0]);part(new THREE.BoxGeometry(.74,.46,.34),armor,[0,1.78,0]);part(new THREE.SphereGeometry(.24,16,12),skin,[0,2.18,0]);part(new THREE.SphereGeometry(.28,16,10),dark,[0,2.31,0],[1.12,.72,1.08]);part(new THREE.BoxGeometry(.38,.12,.32),gold,[0,2.25,.19]);part(new THREE.BoxGeometry(.79,.18,.39),dark,[0,1.1,0]);part(new THREE.BoxGeometry(.24,.62,.25),dark,[-.17,.68,0]);part(new THREE.BoxGeometry(.24,.62,.25),dark,[.17,.68,0]);part(new THREE.BoxGeometry(.3,.58,.28),armor,[-.53,1.55,0]);part(new THREE.BoxGeometry(.3,.58,.28),armor,[.53,1.55,0]);part(new THREE.SphereGeometry(.18,12,8),dark,[-.53,1.22,0]);part(new THREE.SphereGeometry(.18,12,8),dark,[.53,1.22,0]);part(new THREE.BoxGeometry(.1,.46,.12),gold,[0,1.52,.19]);const floor=new THREE.Mesh(new THREE.CircleGeometry(2.4,48),new THREE.MeshStandardMaterial({color:0x171a17,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=.02;floor.receiveShadow=true;scene.add(floor);const grid=new THREE.GridHelper(8,24,0x51452d,0x282820);grid.position.y=.025;scene.add(grid);function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(stage);resize();let dragging=false,lastX=0;stage.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;stage.setPointerCapture(e.pointerId)});stage.addEventListener("pointermove",e=>{if(dragging){operator.rotation.y+=(e.clientX-lastX)*.012;lastX=e.clientX}});stage.addEventListener("pointerup",()=>dragging=false);stage.addEventListener("pointercancel",()=>dragging=false);const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(!dragging)operator.rotation.y+=.004;operator.position.y=Math.sin(clock.getElapsedTime()*1.4)*.035;renderer.render(scene,camera)}animate();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172129">
+  <title>Squad Lobby — AEGIS SPARTAN</title>
+  <style>
+    :root { color-scheme: dark; --gold: #f2cf66; --ink: #172129; --white: #fffaf0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; background: #10171d; color: var(--white); font: 14px/1.45 Arial, sans-serif; }
+    main { width: min(1120px, 100%); }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; }
+    h1 { margin: 0; font-size: clamp(20px, 4vw, 30px); letter-spacing: .09em; }
+    .badge { padding: 7px 11px; border: 1px solid #53636b; border-radius: 999px; color: #dbe8e9; font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+    .stage { position: relative; width: 100%; height: min(68vh, 650px); min-height: 410px; overflow: hidden; border: 1px solid #40515b; border-radius: 14px; background: #9bd5e7; box-shadow: 0 18px 70px #0008; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .panel { position: absolute; z-index: 2; padding: 11px 14px; border: 1px solid #ffffff75; border-radius: 10px; background: #172129c9; box-shadow: 0 6px 18px #17212940; backdrop-filter: blur(7px); }
+    .party { top: 14px; left: 14px; min-width: 180px; }
+    .party strong, .mode strong { color: var(--gold); letter-spacing: .1em; }
+    .party small, .mode small { display: block; margin-top: 3px; color: #d8e2e2; }
+    .mode { top: 14px; right: 14px; text-align: right; }
+    .hint { bottom: 14px; left: 14px; color: #d8e2e2; font-size: 11px; }
+    .ready { right: 16px; bottom: 14px; padding: 12px 19px; border: 0; border-radius: 8px; background: #f2cf66; color: #20231c; font-weight: 900; letter-spacing: .1em; box-shadow: 0 4px 0 #b88734; }
+    .nameplate { position: absolute; z-index: 1; transform: translate(-50%, -100%); padding: 6px 11px; border: 1px solid #fff9; border-radius: 7px; background: #172129df; color: white; font-size: 11px; font-weight: 800; letter-spacing: .09em; white-space: nowrap; box-shadow: 0 3px 12px #0005; pointer-events: none; }
+    .nameplate span { margin-right: 5px; color: var(--gold); }
+    .footer { margin: 10px 2px 0; color: #9ba8ad; font-size: 12px; }
+    .footer a { color: var(--gold); }
+    @media (max-width: 560px) { body { padding: 10px; } .stage { min-height: 440px; height: 68vh; } .party { min-width: 0; } .mode { max-width: 130px; } .panel { padding: 9px 10px; } .hint { max-width: 150px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topline"><h1>AEGIS / SQUAD LOBBY</h1><span class="badge">PARTY 03 / 03</span></div>
+    <section class="stage" id="stage" aria-label="Three stylized 3D squad characters in a colorful lobby">
+      <div class="panel party"><strong>YOUR SQUAD</strong><small>3 operators online · lobby open</small></div>
+      <div class="panel mode"><strong>COMMUNITY MATCH</strong><small>Good comms. Good people.</small></div>
+      <div class="nameplate"><span>01</span>VANGUARD</div>
+      <div class="nameplate"><span>02</span>GHOSTLINE</div>
+      <div class="nameplate"><span>03</span>ONYX</div>
+      <div class="panel hint">Drag the scene to look around</div>
+      <button class="ready" type="button">READY ✓</button>
+    </section>
+    <p class="footer">Original 3D-shape character concept inspired by colorful multiplayer lobbies. <a href="./">Back to AEGIS SPARTAN</a></p>
+  </main>
+  <script type="module">
+    import * as THREE from "https://esm.sh/three@0.170.0";
+
+    const stage = document.querySelector("#stage");
+    const labels = [...stage.querySelectorAll(".nameplate")];
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#9bd5e7");
+    scene.fog = new THREE.Fog("#9bd5e7", 18, 38);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
+    camera.position.set(0, 4.2, 11.6);
+    camera.lookAt(0, 1.65, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    stage.prepend(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xe4f8ff, 0x726043, 2.4));
+    const sun = new THREE.DirectionalLight(0xfff0cf, 3.1);
+    sun.position.set(-5, 9, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x9beaff, 1.5);
+    fill.position.set(5, 4, -4);
+    scene.add(fill);
+
+    const world = new THREE.Group();
+    scene.add(world);
+    const mat = (color, roughness = 0.78, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const groundMat = mat("#d9aa63");
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(19, 64), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.035;
+    ground.receiveShadow = true;
+    world.add(ground);
+
+    const plaza = new THREE.Mesh(new THREE.CircleGeometry(7.7, 64), mat("#e8c783"));
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.y = 0;
+    plaza.receiveShadow = true;
+    world.add(plaza);
+    for (const [radius, color] of [[5.8, "#80c9a0"], [4.1, "#f1d29a"], [2.4, "#83c6cf"]]) {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.06, radius, 64), mat(color, 0.8));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.012;
+      world.add(ring);
+    }
+
+    function box(parent, size, position, material, cast = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+      mesh.position.set(...position);
+      mesh.castShadow = cast;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+    function tree(x, z, scale = 1) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      group.scale.setScalar(scale);
+      world.add(group);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.13, .22, 2.5, 7), mat("#715039"));
+      trunk.position.y = 1.25; trunk.castShadow = true; group.add(trunk);
+      const blossomMat = mat("#f08db2");
+      for (const [px, py, pz, size] of [[0,2.7,0,1.05],[-.65,2.55,.1,.72],[.64,2.62,0,.8],[.05,3.35,0,.72]]) {
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), blossomMat);
+        crown.position.set(px, py, pz); crown.castShadow = true; group.add(crown);
+      }
+    }
+    tree(-7, -3, 1.2); tree(7, -4, 1.15); tree(-8, 3, .82); tree(8, 3, .9);
+
+    const buildingColors = ["#f0aa76", "#e4d7b4", "#88bac6", "#e6a9b5", "#a5c497"];
+    for (let i = 0; i < 13; i++) {
+      const angle = (i / 13) * Math.PI * 2;
+      const radius = 11 + (i % 3) * .8;
+      const height = 2.5 + (i % 4) * .65;
+      const building = new THREE.Mesh(new THREE.BoxGeometry(2.1, height, 1.8), mat(buildingColors[i % buildingColors.length]));
+      building.position.set(Math.cos(angle) * radius, height / 2, Math.sin(angle) * radius);
+      building.rotation.y = -angle;
+      building.castShadow = true; building.receiveShadow = true; world.add(building);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.55, .9, 4), mat("#8b6656"));
+      roof.position.set(building.position.x, height + .42, building.position.z);
+      roof.rotation.y = Math.PI / 4 - angle;
+      world.add(roof);
+    }
+
+    const car = new THREE.Group();
+    car.position.set(-5.4, 0, 1.3);
+    car.rotation.y = .48;
+    world.add(car);
+    const carBody = mat("#31d48b", .34, .18);
+    box(car, [2.8,.65,1.25], [0,.62,0], carBody);
+    box(car, [1.35,.67,1.08], [-.05,1.15,0], mat("#24363b", .32, .2));
+    box(car, [.95,.4,.04], [-.05,1.16,.56], mat("#a7dce5", .25, .1), false);
+    for (const x of [-.9,.9]) for (const z of [-.66,.66]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16), mat("#20262a", .72));
+      wheel.rotation.z = Math.PI/2; wheel.position.set(x,.35,z); wheel.castShadow = true; car.add(wheel);
+    }
+
+    const squad = new THREE.Group();
+    world.add(squad);
+    const avatars = [];
+    function makeAvatar({ name, x, jacket, pants, hair, accent, style }) {
+      const root = new THREE.Group();
+      root.position.set(x, 0, 0.3);
+      squad.add(root);
+      const skin = mat(style === 0 ? "#b77c58" : style === 1 ? "#e0ad88" : "#8d624b");
+      const shirt = mat(jacket, .62, .05);
+      const trousers = mat(pants);
+      const dark = mat("#263038", .62, .08);
+      const detail = mat(accent, .45, .2);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(.31, 18, 14), skin);
+      head.position.y = 2.35; head.scale.set(.88,1.05,.86); head.castShadow = true; root.add(head);
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.33, 16, 10, 0, Math.PI*2, 0, Math.PI*.58), mat(hair));
+      hairCap.position.set(0,2.44,-.025); hairCap.castShadow = true; root.add(hairCap);
+      if (style === 1) {
+        const pony = new THREE.Mesh(new THREE.SphereGeometry(.18, 12, 8), mat(hair));
+        pony.position.set(0,2.29,-.29); pony.scale.set(.78,1.6,.8); root.add(pony);
+      }
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.39,.66,5,10), shirt);
+      torso.position.y = 1.57; torso.castShadow = true; root.add(torso);
+      box(root,[.52,.13,.43],[0,1.88,0],detail);
+      box(root,[.12,.51,.08],[0,1.58,.385],dark);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(.31,.33,.15,12), dark);
+      belt.position.y = 1.11; belt.castShadow = true; root.add(belt);
+      for (const side of [-1,1]) {
+        const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.115,.39,4,8),shirt);
+        upper.position.set(side*.48,1.64,0); upper.rotation.z=side*-.15; upper.castShadow=true; root.add(upper);
+        const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(.09,.34,4,8),skin);
+        forearm.position.set(side*.53,1.25,.04); forearm.rotation.z=side*.09; forearm.castShadow=true; root.add(forearm);
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.14,.57,4,8),trousers);
+        leg.position.set(side*.18,.68,0); leg.castShadow=true; root.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.43),dark);
+        boot.position.set(side*.18,.13,.075); boot.castShadow=true; root.add(boot);
+      }
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(.17,12,8),detail);
+      shoulder.position.set(-.47,1.78,.02); shoulder.scale.set(1,.8,1); root.add(shoulder);
+      const eyeMat = mat("#182129",.3);
+      for (const side of [-1,1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),eyeMat);
+        eye.position.set(side*.085,2.36,.268); root.add(eye);
+      }
+      avatars.push({ root, label: labels[avatars.length], homeX: x, phase: avatars.length * 1.7 });
+    }
+    makeAvatar({name:"VANGUARD",x:-2.15,jacket:"#e97844",pants:"#344251",hair:"#3b2921",accent:"#31d48b",style:0});
+    makeAvatar({name:"GHOSTLINE",x:0,jacket:"#ece9da",pants:"#4d6270",hair:"#49352f",accent:"#e75e8d",style:1});
+    makeAvatar({name:"ONYX",x:2.15,jacket:"#4d78db",pants:"#313442",hair:"#22252b",accent:"#f2cf66",style:2});
+
+    const lookTarget = new THREE.Vector2(0,0);
+    let dragging = false, previous = {x:0,y:0};
+    stage.addEventListener("pointerdown", event => { dragging=true; previous={x:event.clientX,y:event.clientY}; stage.setPointerCapture(event.pointerId); });
+    stage.addEventListener("pointermove", event => {
+      if (!dragging) return;
+      lookTarget.x = THREE.MathUtils.clamp(lookTarget.x + (event.clientX-previous.x)*.003, -.45, .45);
+      lookTarget.y = THREE.MathUtils.clamp(lookTarget.y + (event.clientY-previous.y)*.002, -.18, .18);
+      previous={x:event.clientX,y:event.clientY};
+    });
+    stage.addEventListener("pointerup",()=>dragging=false);
+    stage.addEventListener("pointercancel",()=>dragging=false);
+
+    function resize() {
+      const width=stage.clientWidth, height=stage.clientHeight;
+      camera.aspect=width/height; camera.updateProjectionMatrix(); renderer.setSize(width,height,false);
+    }
+    new ResizeObserver(resize).observe(stage); resize();
+    const clock=new THREE.Clock();
+    const screenPosition=new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
+      const time=clock.getElapsedTime();
+      squad.rotation.y += (lookTarget.x-squad.rotation.y)*.035;
+      camera.position.y += (4.2+lookTarget.y-camera.position.y)*.035;
+      avatars.forEach(({root,label,homeX,phase})=>{
+        root.position.x=homeX + Math.sin(time*.7+phase)*.035;
+        root.position.y=Math.sin(time*1.6+phase)*.035;
+        root.rotation.y=Math.sin(time*.65+phase)*.08;
+        screenPosition.set(0,2.95,0).applyMatrix4(root.matrixWorld).project(camera);
+        const rect=stage.getBoundingClientRect();
+        label.style.left=`${(screenPosition.x*.5+.5)*rect.width}px`;
+        label.style.top=`${(-screenPosition.y*.5+.5)*rect.height}px`;
+        label.style.opacity=screenPosition.z < 1 ? "1" : "0";
+      });
+      renderer.render(scene,camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
